@@ -1,0 +1,44 @@
+#!/bin/sh
+# Dependency-free pre-commit secret and hygiene scanner.
+set -eu
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+if [ -z "$staged_files" ]; then
+  exit 0
+fi
+
+fail=0
+
+# Check forbidden secret file names
+for f in $staged_files; do
+  case "$f" in
+    .env|.env.*|*.pem|*.key|*.p12|*.pfx|*.jks|*.keystore|id_rsa*|id_ed25519*|*.tfstate*)
+      if [ "$f" != ".env.example" ]; then
+        echo "BLOCKED: Sensitive file staged: $f" >&2
+        fail=1
+      fi
+      ;;
+  esac
+done
+
+# Scan added lines for private keys, common API token prefixes, or local home paths
+added=$(git diff --cached -U0 --diff-filter=ACM -- ':!.githooks/pre-commit' | grep -E '^\+[^+]' || true)
+if [ -n "$added" ]; then
+  if printf '%s\n' "$added" | grep -qE 'BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED |PGP )?PRIVATE KEY'; then
+    echo "BLOCKED: Private key header detected in staged diff." >&2
+    fail=1
+  fi
+  if printf '%s\n' "$added" | grep -qE '(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})'; then
+    echo "BLOCKED: Possible API token detected in staged diff." >&2
+    fail=1
+  fi
+  if printf '%s\n' "$added" | grep -qE '(/Users/[^/]+/|C:\\Users\\[^\\]+\\|/home/antigravity/)'; then
+    echo "BLOCKED: Local machine path detected in staged diff." >&2
+    fail=1
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "Commit aborted by .githooks/pre-commit." >&2
+  exit 1
+fi

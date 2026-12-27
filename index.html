@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Interaktív 3D éjjeli viola csokor — forgatható és nagyítható.">
+<meta property="og:title" content="Éjjeli viola csokor — Szilágyi Violának">
+<meta property="og:description" content="Interaktív 3D éjjeli viola csokor — forgatható és nagyítható.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jozsefbodo98-crypto.github.io/Szil-gyi-Viola-s-flower/">
+<meta property="og:image" content="https://jozsefbodo98-crypto.github.io/Szil-gyi-Viola-s-flower/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Éjjeli viola csokor — Szilágyi Violának">
+<meta name="twitter:description" content="Interaktív 3D éjjeli viola csokor — forgatható és nagyítható.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305020a'/%3E%3Cellipse cx='32' cy='16' rx='8' ry='11' fill='%23c07aff'/%3E%3Cellipse cx='32' cy='40' rx='8' ry='11' fill='%239b4de0'/%3E%3Cellipse cx='20' cy='28' rx='11' ry='8' fill='%23b566f5'/%3E%3Cellipse cx='44' cy='28' rx='11' ry='8' fill='%23d8a4ff'/%3E%3Ccircle cx='32' cy='28' r='4.2' fill='%23dcf468'/%3E%3Crect x='30' y='48' width='4' height='11' rx='2' fill='%2348cf74'/%3E%3C/svg%3E">
+<title>SZILÁGYI VIOLA ÉJJELI VIOLÁJA</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    color: #f3ecfa;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", "Liberation Mono", "DejaVu Sans Mono", Menlo, monospace;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+    background: #000000;
+  }
+
+  #stage.dragging {
+    cursor: grabbing;
+  }
+
+  #stage.panning {
+    cursor: move;
+  }
+
+  .hud-top {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+  }
+
+  .title {
+    font-size: clamp(12.5px, 3.6vw, 17px);
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    color: #f2e2ff;
+    text-shadow: 0 0 18px rgba(178, 102, 255, 0.62), 0 0 4px rgba(124, 58, 237, 0.45);
+    line-height: 1.25;
+  }
+
+  .subtitle {
+    font-size: clamp(9.8px, 2.5vw, 12px);
+    letter-spacing: 0.08em;
+    color: rgba(216, 178, 255, 0.78);
+    line-height: 1.25;
+    font-style: italic;
+  }
+
+  .hint {
+    margin-top: 2px;
+    font-size: clamp(8.8px, 2.25vw, 10.8px);
+    letter-spacing: 0.03em;
+    color: rgba(206, 202, 224, 0.56);
+    line-height: 1.25;
+  }
+
+  .code-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    background: rgba(8, 5, 14, 0.92);
+    border-top: 1px solid rgba(186, 126, 255, 0.24);
+    padding-bottom: env(safe-area-inset-bottom);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(16, 10, 26, 0.88);
+    font-size: clamp(9.2px, 2.4vw, 11.4px);
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 0.16s ease;
+  }
+
+  .panel-header:hover {
+    background: rgba(26, 16, 42, 0.94);
+  }
+
+  .panel-header:focus-visible {
+    outline: 1px solid rgba(216, 164, 255, 0.65);
+    outline-offset: -1px;
+  }
+
+  .panel-path {
+    color: #9e96b8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .panel-path .fn-name {
+    color: #d8a4ff;
+    font-weight: 700;
+  }
+
+  .panel-path .fn-name.green {
+    color: #7bf0a2;
+  }
+
+  .panel-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .panel-stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #ddd4ee;
+    font-size: clamp(8.6px, 2.15vw, 10.6px);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b870ff;
+    box-shadow: 0 0 8px #b870ff;
+    display: inline-block;
+  }
+
+  .status-dot.green {
+    background: #53e284;
+    box-shadow: 0 0 8px #53e284;
+  }
+
+  .toggle-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    color: rgba(224, 200, 255, 0.85);
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 11px;
+    line-height: 1;
+    transition: transform 0.24s ease, background-color 0.16s ease;
+  }
+
+  .code-panel.collapsed .toggle-chevron {
+    transform: rotate(180deg);
+  }
+
+  .code-panel.collapsed .panel-header {
+    border-bottom-color: transparent;
+  }
+
+  .code-body {
+    max-height: 148px;
+    padding: 5px 0;
+    overflow: hidden;
+    font-size: clamp(8.1px, 2.15vw, 11.2px);
+    line-height: 1.5;
+    opacity: 1;
+    pointer-events: none;
+    transition: max-height 0.26s ease, opacity 0.20s ease, padding 0.24s ease;
+  }
+
+  .code-panel.collapsed .code-body {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .code-line {
+    display: flex;
+    align-items: center;
+    padding: 0 10px 0 8px;
+    white-space: pre;
+    overflow: hidden;
+    border-left: 2px solid transparent;
+    color: #9892ae;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .code-line.active {
+    background: rgba(164, 92, 246, 0.16);
+    border-left-color: #b870ff;
+    color: #f4eaff;
+  }
+
+  .code-line.active.green {
+    background: rgba(74, 224, 128, 0.11);
+    border-left-color: #4ee080;
+    color: #e6ffef;
+  }
+
+  .ln {
+    display: inline-block;
+    width: 20px;
+    margin-right: 7px;
+    text-align: right;
+    color: #534b6b;
+    flex-shrink: 0;
+  }
+
+  .code-line.active .ln {
+    color: #d69fff;
+  }
+
+  .code-line.active.green .ln {
+    color: #7bf0a2;
+  }
+
+  .tok-kw { color: #d8a4ff; }
+  .tok-fn { color: #8cd4ff; }
+  .tok-num { color: #f2dc7e; }
+  .tok-cm { color: #7e749e; font-style: italic; }
+  .tok-st { color: #9beaa8; }
+  .tok-op { color: #c492ff; }
+  .tok-sig { color: #e9d0ff; }
+
+  .panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(12, 8, 20, 0.94);
+    font-size: clamp(8.8px, 2.2vw, 10.8px);
+    color: #a9a0c4;
+    white-space: nowrap;
+  }
+
+  .frame-readout {
+    color: #e4d8f2;
+    flex-shrink: 0;
+    min-width: 34px;
+  }
+
+  .progress-wrap {
+    flex: 1 1 auto;
+    height: 4px;
+    min-width: 44px;
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3fd674 0%, #8f4be0 52%, #e0b4ff 100%);
+  }
+
+  .zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
+
+  .zoom-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(206, 160, 255, 0.22);
+    color: #efe4ff;
+    font: inherit;
+    font-size: clamp(9px, 2.2vw, 10.5px);
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .zoom-btn:hover {
+    background: rgba(178, 102, 255, 0.20);
+    border-color: rgba(216, 164, 255, 0.44);
+  }
+
+  .zoom-btn:active {
+    background: rgba(178, 102, 255, 0.34);
+  }
+
+  .glyph-readout {
+    color: #dec0ff;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  @media (min-width: 760px) {
+    .hud-top {
+      top: 18px;
+      left: 24px;
+      right: 24px;
+    }
+    .code-panel {
+      left: 50%;
+      right: auto;
+      width: min(740px, 100%);
+      transform: translateX(-50%);
+      border-left: 1px solid rgba(186, 126, 255, 0.20);
+      border-right: 1px solid rgba(186, 126, 255, 0.20);
+      border-top-left-radius: 7px;
+      border-top-right-radius: 7px;
+    }
+    .panel-header, .panel-footer {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .code-line {
+      padding-left: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Interaktív 3D éjjeli viola csokor"></canvas>
+
+<header class="hud-top" id="hudTop">
+  <h1 class="title" id="hudTitle">SZILÁGYI VIOLA ÉJJELI VIOLÁJA</h1>
+  <div class="subtitle">Hesperis matronalis · éjszakai csokor</div>
+  <div class="hint" id="hudHint">Húzd: forgatás · Két ujj: zoom és mozgatás · Koppints: újranyílás</div>
+</header>
+
+<section class="code-panel" id="codePanel" aria-label="Animációs kódpanel">
+  <div class="panel-header" id="panelToggle" role="button" tabindex="0" aria-expanded="true" aria-controls="codeBody" title="Kódpanel kinyitása / összecsukása">
+    <span class="panel-path"><span id="filePathLabel">episodes/ejjeli_viola.py</span> &gt; <span class="fn-name green" id="fnLabel">grow_stems()</span></span>
+    <span class="panel-right">
+      <span class="panel-stage"><span class="status-dot green" id="statusDot"></span><span id="stageLabel">6 ívelt szál nő</span></span>
+      <span class="toggle-chevron" aria-hidden="true">▾</span>
+    </span>
+  </div>
+  <div class="code-body" id="codeBody"></div>
+  <div class="panel-footer">
+    <span class="frame-readout" id="frameReadout">0%</span>
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="zoom-controls" aria-label="Nagyítás">
+      <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Kicsinyítés">−</button>
+      <button type="button" class="zoom-btn" id="zoomResetBtn" title="Alapméret és középre igazítás">1.0×</button>
+      <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Nagyítás">+</button>
+    </span>
+    <span class="glyph-readout" id="glyphReadout">0 betű</span>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const MAIN_TEXT = "SZILÁGYI VIOLA";
+  const MAIN_SEQ = Array.from(MAIN_TEXT).filter((ch) => ch !== " ");
+  const SIGN_TEXT = "SZILÁRDTÓL·";
+  const SIGN_SEQ = Array.from(SIGN_TEXT);
+
+  const UNIQUE_CHARS = [];
+  const CHAR_TO_ID = new Map();
+  for (const ch of [...MAIN_SEQ, ...SIGN_SEQ]) {
+    if (!CHAR_TO_ID.has(ch)) {
+      CHAR_TO_ID.set(ch, UNIQUE_CHARS.length);
+      UNIQUE_CHARS.push(ch);
+    }
+  }
+  const MAIN_IDS = MAIN_SEQ.map((ch) => CHAR_TO_ID.get(ch));
+  const SIGN_IDS = SIGN_SEQ.map((ch) => CHAR_TO_ID.get(ch));
+
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  const CYCLE_SECONDS = 13.5;
+  const AUTO_ROTATE_DELAY = 2.8;
+  const AUTO_ROTATE_SPEED = 0.21;
+  const PITCH_MIN = -0.34;
+  const PITCH_MAX = 1.24;
+  const BUCKETS = 1024;
+  const Z_MIN = -4.2;
+  const Z_MAX = 4.2;
+  const INV_Z_SPAN = (BUCKETS - 1) / (Z_MAX - Z_MIN);
+  const CAM_DIST = 7.4;
+
+  // Palette row definitions split into 2 atlas columns (<= 42 rows/col => 1200x2100px, iOS-safe < 4096px)
+  // Col 0: PETAL (0..29), BUD (30..41) => 42 rows
+  // Col 1: GREEN (42..63), CENTER (64..71), SIGN (72..83) => 42 rows
+  const ATLAS_COL_ROWS = 42;
+  const PETAL_BASE = 0;
+  const PETAL_COUNT = 30;
+  const BUD_BASE = 30;
+  const BUD_COUNT = 12;
+  const GREEN_BASE = 42;
+  const GREEN_COUNT = 22;
+  const CENTER_BASE = 64;
+  const CENTER_COUNT = 8;
+  const SIGN_BASE = 72;
+  const SIGN_COUNT = 12;
+
+  const CODE_LINES = [
+    { ln: 14, id: 0, green: true,  html: '<span class="tok-kw">def</span> <span class="tok-fn">grow_stems</span>(n<span class="tok-op">=</span><span class="tok-num">6</span>): <span class="tok-cm"># 6 ívelt szál</span>' },
+    { ln: 28, id: 1, green: true,  html: '<span class="tok-kw">def</span> <span class="tok-fn">grow_leaves</span>(): <span class="tok-cm"># fogazott levelek</span>' },
+    { ln: 42, id: 2, green: false, html: '<span class="tok-kw">def</span> <span class="tok-fn">form_buds</span>(): <span class="tok-cm"># sötétlila bimbók</span>' },
+    { ln: 56, id: 3, green: false, html: '<span class="tok-kw">def</span> <span class="tok-fn">bloom</span>(to<span class="tok-op">=</span><span class="tok-st">"Szilágyi Viola"</span>, from_<span class="tok-op">=</span><span class="tok-sig">"Szilárd"</span>):' },
+    { ln: 70, id: 4, green: false, html: '<span class="tok-kw">def</span> <span class="tok-fn">night_glow</span>(): <span class="tok-cm"># éjjeli illat + fény</span>' }
+  ];
+
+  const STAGES = [
+    { end: 0.20, id: 0, fn: "grow_stems()",  label: "6 ívelt szál nő",       green: true },
+    { end: 0.36, id: 1, fn: "grow_leaves()", label: "levelek nyílnak",       green: true },
+    { end: 0.52, id: 2, fn: "form_buds()",   label: "lila bimbók nőnek",     green: false },
+    { end: 0.84, id: 3, fn: "bloom()",       label: "éjjeli viola nyílik",   green: false },
+    { end: 1.01, id: 4, fn: "night_glow()",  label: "éjjeli ragyogás",       green: false }
+  ];
+
+  const codePanel = document.getElementById("codePanel");
+  const panelToggle = document.getElementById("panelToggle");
+  const codeBody = document.getElementById("codeBody");
+  const hudTop = document.getElementById("hudTop");
+  const fnLabel = document.getElementById("fnLabel");
+  const statusDot = document.getElementById("statusDot");
+  const stageLabel = document.getElementById("stageLabel");
+  const frameReadout = document.getElementById("frameReadout");
+  const progressFill = document.getElementById("progressFill");
+  const glyphReadout = document.getElementById("glyphReadout");
+  const zoomOutBtn = document.getElementById("zoomOutBtn");
+  const zoomResetBtn = document.getElementById("zoomResetBtn");
+  const zoomInBtn = document.getElementById("zoomInBtn");
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  const glowCanvas = document.createElement("canvas");
+  const glowCtx = glowCanvas.getContext("2d");
+
+  const codeLineEls = CODE_LINES.map((item) => {
+    const div = document.createElement("div");
+    div.className = "code-line";
+    div.innerHTML = `<span class="ln">${item.ln}</span><span>${item.html}</span>`;
+    codeBody.appendChild(div);
+    return div;
+  });
+
+  function setPanelCollapsed(collapsed) {
+    codePanel.classList.toggle("collapsed", collapsed);
+    panelToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  }
+
+  panelToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setPanelCollapsed(!codePanel.classList.contains("collapsed"));
+  });
+
+  panelToggle.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setPanelCollapsed(!codePanel.classList.contains("collapsed"));
+    }
+  });
+
+  const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (edge0, edge1, x) => {
+    const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const safePow = (x, p) => (x <= 0 ? 0 : Math.pow(x, p));
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function interpStops(stops, t) {
+    const c = clamp(t, 0, 1);
+    const n = stops.length - 1;
+    const f = c * n;
+    const i = Math.min(n - 1, f | 0);
+    const u = f - i;
+    const a = stops[i];
+    const b = stops[i + 1];
+    return [
+      Math.round(lerp(a[0], b[0], u)),
+      Math.round(lerp(a[1], b[1], u)),
+      Math.round(lerp(a[2], b[2], u))
+    ];
+  }
+
+  // Offscreen crisp glyph atlas (15 * 2 * 40 = 1200px wide, 42 * 50 = 2100px tall)
+  const CELL_W = 40;
+  const CELL_H = 50;
+  const atlas = document.createElement("canvas");
+  atlas.width = UNIQUE_CHARS.length * 2 * CELL_W;
+  atlas.height = ATLAS_COL_ROWS * CELL_H;
+
+  (function buildAtlas() {
+    const actx = atlas.getContext("2d");
+    actx.clearRect(0, 0, atlas.width, atlas.height);
+    actx.font = '700 33px ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", "Liberation Mono", "DejaVu Sans Mono", Menlo, monospace';
+    actx.textAlign = "center";
+    actx.textBaseline = "alphabetic";
+
+    const petalStops = [
+      [46, 14, 76],
+      [82, 26, 132],
+      [122, 42, 186],
+      [158, 66, 220],
+      [186, 94, 240],
+      [212, 130, 250],
+      [230, 168, 255],
+      [244, 206, 255]
+    ];
+
+    const budStops = [
+      [38, 10, 52],
+      [74, 18, 96],
+      [114, 28, 138],
+      [152, 48, 178],
+      [190, 88, 214],
+      [216, 132, 232]
+    ];
+
+    const greenStops = [
+      [10, 38, 18],
+      [18, 66, 30],
+      [30, 102, 46],
+      [46, 138, 62],
+      [72, 176, 84],
+      [108, 212, 114],
+      [158, 238, 152]
+    ];
+
+    const centerStops = [
+      [112, 138, 22],
+      [166, 204, 42],
+      [214, 244, 68],
+      [238, 252, 118],
+      [250, 255, 176]
+    ];
+
+    const signStops = [
+      [96, 146, 126],
+      [134, 166, 180],
+      [172, 176, 222],
+      [208, 194, 246],
+      [238, 224, 255]
+    ];
+
+    const drawRow = (palRow, rgb) => {
+      const colBlock = palRow >= ATLAS_COL_ROWS ? 1 : 0;
+      const localRow = colBlock ? palRow - ATLAS_COL_ROWS : palRow;
+      actx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      const xBase = colBlock * UNIQUE_CHARS.length * CELL_W;
+      const y = localRow * CELL_H + 39;
+      for (let c = 0; c < UNIQUE_CHARS.length; c++) {
+        actx.fillText(UNIQUE_CHARS[c], xBase + c * CELL_W + CELL_W * 0.5, y);
+      }
+    };
+
+    for (let i = 0; i < PETAL_COUNT; i++) {
+      drawRow(PETAL_BASE + i, interpStops(petalStops, i / (PETAL_COUNT - 1)));
+    }
+    for (let i = 0; i < BUD_COUNT; i++) {
+      drawRow(BUD_BASE + i, interpStops(budStops, i / (BUD_COUNT - 1)));
+    }
+    for (let i = 0; i < GREEN_COUNT; i++) {
+      drawRow(GREEN_BASE + i, interpStops(greenStops, i / (GREEN_COUNT - 1)));
+    }
+    for (let i = 0; i < CENTER_COUNT; i++) {
+      drawRow(CENTER_BASE + i, interpStops(centerStops, i / (CENTER_COUNT - 1)));
+    }
+    for (let i = 0; i < SIGN_COUNT; i++) {
+      drawRow(SIGN_BASE + i, interpStops(signStops, i / (SIGN_COUNT - 1)));
+    }
+  })();
+
+  // 6 widely flared arching stems forming a graceful, airy 3D bouquet of Hesperis matronalis
+  const STEMS = [
+    // 0: Tall central hero stem
+    { baseX:  0.00, baseZ:  0.00, yBot: -2.14, ctrlX: -0.05, ctrlY: -0.45, ctrlZ:  0.04, topX: -0.04, topY: 1.28, topZ:  0.02, delay: 0.00, phase: 0.2, blossoms: 6, buds: 8, scale: 1.08 },
+    // 1: Front-left wide arch
+    { baseX: -0.05, baseZ:  0.04, yBot: -2.12, ctrlX: -0.46, ctrlY: -0.58, ctrlZ:  0.26, topX: -1.16, topY: 0.68, topZ:  0.48, delay: 0.05, phase: 1.4, blossoms: 5, buds: 7, scale: 1.02 },
+    // 2: Front-right wide arch
+    { baseX:  0.05, baseZ:  0.03, yBot: -2.12, ctrlX:  0.48, ctrlY: -0.62, ctrlZ:  0.22, topX:  1.18, topY: 0.56, topZ:  0.42, delay: 0.08, phase: 2.6, blossoms: 5, buds: 7, scale: 1.02 },
+    // 3: Back-left elevated arch
+    { baseX: -0.04, baseZ: -0.04, yBot: -2.11, ctrlX: -0.38, ctrlY: -0.50, ctrlZ: -0.34, topX: -0.88, topY: 0.92, topZ: -0.68, delay: 0.11, phase: 3.7, blossoms: 5, buds: 7, scale: 1.00 },
+    // 4: Back-right elevated arch
+    { baseX:  0.04, baseZ: -0.04, yBot: -2.11, ctrlX:  0.42, ctrlY: -0.54, ctrlZ: -0.30, topX:  0.94, topY: 0.74, topZ: -0.62, delay: 0.14, phase: 4.8, blossoms: 5, buds: 7, scale: 1.00 },
+    // 5: Lower front accent arch
+    { baseX:  0.01, baseZ:  0.05, yBot: -2.10, ctrlX:  0.06, ctrlY: -0.78, ctrlZ:  0.48, topX:  0.08, topY: 0.24, topZ:  0.94, delay: 0.16, phase: 5.8, blossoms: 5, buds: 7, scale: 0.98 }
+  ];
+
+  // Lighting directions (soft moonlit upper-front-left key + cool back rim)
+  const L1len = Math.hypot(-0.46, 0.72, 0.52);
+  const L1x = -0.46 / L1len, L1y = 0.72 / L1len, L1z = 0.52 / L1len;
+  const L2len = Math.hypot(0.55, 0.38, -0.74);
+  const L2x = 0.55 / L2len, L2y = 0.38 / L2len, L2z = -0.74 / L2len;
+
+  // Dynamic bouquet glyph buffers
+  let leafMeta = [];
+  let budMeta = [];
+  let blossomMeta = [];
+  let gPart, gChar, gSub, gIsSign, gU, gV, gS, gA, gB, gC, gD, gSeed;
+  let gCount = 0;
+
+  let pCount = 0;
+  let pBlossom, pSeed, pSpeed, pRadius, pChar;
+
+  let bX, bY, bZ, bPal, bAlpha, bSize, bGlow, drawOrder;
+  const bucketCounts = new Int32Array(BUCKETS);
+  const bucketOffsets = new Int32Array(BUCKETS);
+  const bucketCursor = new Int32Array(BUCKETS);
+
+  const tmpStem = { x: 0, y: 0, z: 0, tx: 0, ty: 1, tz: 0, n1x: 1, n1y: 0, n1z: 0, n2x: 0, n2y: 0, n2z: 1 };
+
+  function evalStem(st, t, sway, out) {
+    const it = 1 - t;
+    const sw = sway * t * t;
+    const p2x = st.topX + sw;
+    const p2y = st.topY;
+    const p2z = st.topZ + sw * 0.38;
+
+    out.x = it * it * st.baseX + 2 * it * t * st.ctrlX + t * t * p2x;
+    out.y = it * it * st.yBot  + 2 * it * t * st.ctrlY + t * t * p2y;
+    out.z = it * it * st.baseZ + 2 * it * t * st.ctrlZ + t * t * p2z;
+
+    let tx = 2 * it * (st.ctrlX - st.baseX) + 2 * t * (p2x - st.ctrlX);
+    let ty = 2 * it * (st.ctrlY - st.yBot)  + 2 * t * (p2y - st.ctrlY);
+    let tz = 2 * it * (st.ctrlZ - st.baseZ) + 2 * t * (p2z - st.ctrlZ);
+    const tl = Math.hypot(tx, ty, tz) || 1;
+    tx /= tl; ty /= tl; tz /= tl;
+    out.tx = tx; out.ty = ty; out.tz = tz;
+
+    const refX = Math.abs(tz) < 0.85 ? 0 : 1;
+    const refZ = Math.abs(tz) < 0.85 ? 1 : 0;
+    let n1x = ty * refZ;
+    let n1y = tz * refX - tx * refZ;
+    let n1z = -ty * refX;
+    const nl = Math.hypot(n1x, n1y, n1z) || 1;
+    n1x /= nl; n1y /= nl; n1z /= nl;
+    out.n1x = n1x; out.n1y = n1y; out.n1z = n1z;
+    out.n2x = ty * n1z - tz * n1y;
+    out.n2y = tz * n1x - tx * n1z;
+    out.n2z = tx * n1y - ty * n1x;
+  }
+
+  function makeBasis(dx, dy, dz) {
+    const l = Math.hypot(dx, dy, dz) || 1;
+    const nx = dx / l, ny = dy / l, nz = dz / l;
+    const refX = Math.abs(ny) < 0.9 ? 0 : 1;
+    const refY = Math.abs(ny) < 0.9 ? 1 : 0;
+    let tx = refY * nz;
+    let ty = -refX * nz;
+    let tz = refX * ny - refY * nx;
+    const tl = Math.hypot(tx, ty, tz) || 1;
+    tx /= tl; ty /= tl; tz /= tl;
+    const bx = ny * tz - nz * ty;
+    const by = nz * tx - nx * tz;
+    const bz = nx * ty - ny * tx;
+    return { nx, ny, nz, tx, ty, tz, bx, by, bz };
+  }
+
+  // Parts:
+  // 0 = pure emerald stem (slightly dimmed behind ribbon wrap band)
+  // 1 = serrated lance-shaped leaf
+  // 2 = plump dark-purple apical bud
+  // 3 = dark-purple pedicel/calyx
+  // 4 = wide 4-petaled cruciform lilac petal
+  // 5 = vivid yellow-green 4-dot stamen center
+  // 6 = crisp bouquet wrap ribbon around lower stems spelling "SZILÁRDTÓL·"
+  function buildBouquet(densityScale) {
+    const rng = mulberry32(20261227);
+    let mainCursor = 0;
+    const nextMainChar = () => {
+      const id = MAIN_IDS[mainCursor];
+      mainCursor = (mainCursor + 1) % MAIN_IDS.length;
+      return id;
+    };
+
+    const raw = [];
+    const push = (part, charId, sub, isSign, u, v, s, a, b, c, d) => {
+      raw.push(part, charId, sub, isSign, u, v, s, a, b, c, d, rng());
+    };
+
+    leafMeta = [];
+    budMeta = [];
+    blossomMeta = [];
+
+    const stemDensity = clamp(densityScale, 0.78, 1.18);
+
+    // 1. Pure emerald green stems (subtle dim flag behind wrap band so SZILÁRDTÓL stays super clean)
+    for (let si = 0; si < STEMS.length; si++) {
+      const st = STEMS[si];
+      const rows = Math.round(52 * stemDensity);
+      for (let r = 0; r < rows; r++) {
+        const t = r / (rows - 1);
+        const rad = lerp(0.044, 0.020, safePow(t, 0.75));
+        const behindBand = t >= 0.14 && t <= 0.30;
+        const cols = Math.max(3, Math.round(lerp(5, 3, t)));
+        for (let c = 0; c < cols; c++) {
+          const theta = (c / cols) * Math.PI * 2 + (r & 1) * (Math.PI / cols);
+          push(0, nextMainChar(), si, behindBand ? 1 : 0, t, 0, 0, rad, theta, 0, 0);
+        }
+      }
+
+      // 2. Lush serrated lance-shaped green leaves framing lower/mid bouquet (t in 0.28..0.56)
+      const leafCount = si === 0 ? 4 : 3;
+      const baseAz = si === 0 ? 0.5 : Math.atan2(st.topZ, st.topX) + 0.55;
+      for (let li = 0; li < leafCount; li++) {
+        const lt = lerp(0.28, 0.55, li / Math.max(1, leafCount - 1)) + (rng() - 0.5) * 0.025;
+        const az = baseAz + li * 2.15 + (rng() - 0.5) * 0.24;
+        const len = (0.58 + rng() * 0.26) * st.scale;
+        const maxW = 0.115 + rng() * 0.032;
+        const pitch = 0.16 + rng() * 0.24;
+        const droop = 0.20 + rng() * 0.10;
+        const delay = clamp(lt * 0.42 + si * 0.04, 0, 0.35);
+        const leafIdx = leafMeta.length;
+        leafMeta.push({ si, t: lt, az, len, maxW, pitch, droop, delay });
+
+        const lRows = Math.max(9, Math.round(12 * stemDensity));
+        for (let r = 0; r < lRows; r++) {
+          const u = (r + 0.20) / lRows;
+          const env = safePow(Math.sin(Math.PI * safePow(u, 0.60)), 0.76) * (1.0 - 0.15 * u);
+          const serr = 1.0 + 0.13 * Math.abs(((u * 6.0) % 1) - 0.5) * Math.sin(Math.PI * u);
+          const halfW = maxW * env * serr;
+          const cols = Math.max(1, Math.round((halfW * 2) / (0.056 / stemDensity)));
+          for (let c = 0; c < cols; c++) {
+            const s = cols === 1 ? 0 : (c / (cols - 1)) * 2 - 1;
+            push(1, nextMainChar(), leafIdx, 0, u, env, s, halfW, serr, 0, 0);
+          }
+        }
+      }
+
+      // 3. Plump dark-purple apical bud crown at stem apex (compact oval cluster matching photo)
+      const budCount = st.buds;
+      for (let bi = 0; bi < budCount; bi++) {
+        const bf = bi / (budCount - 1);
+        const bt = lerp(0.92, 0.995, bf);
+        const az = bi * GOLDEN + st.phase;
+        const spread = lerp(0.36, 0.06, bf) + (rng() - 0.5) * 0.06;
+        const len = (0.13 + rng() * 0.05) * st.scale;
+        const rad = (0.052 + rng() * 0.016) * st.scale;
+        const dirX = Math.sin(spread) * Math.cos(az) * 0.65;
+        const dirY = Math.cos(spread) + 0.35;
+        const dirZ = Math.sin(spread) * Math.sin(az) * 0.65;
+        const basis = makeBasis(dirX, dirY, dirZ);
+        const budIdx = budMeta.length;
+        budMeta.push({
+          si, t: bt, len, rad,
+          nx: basis.nx, ny: basis.ny, nz: basis.nz,
+          tx: basis.tx, ty: basis.ty, tz: basis.tz,
+          bx: basis.bx, by: basis.by, bz: basis.bz,
+          bloomDelay: bf * 0.20 + si * 0.05
+        });
+
+        const bRows = 5;
+        for (let r = 0; r < bRows; r++) {
+          const u = (r + 0.2) / bRows;
+          const ringR = rad * Math.sin(Math.PI * safePow(u, 0.58));
+          const cols = u > 0.80 ? 2 : 4;
+          for (let c = 0; c < cols; c++) {
+            const ang = (c / cols) * Math.PI * 2 + r * 0.8;
+            push(2, nextMainChar(), budIdx, 0, u, 0, 0, ringR, ang, 0, 0);
+          }
+        }
+      }
+
+      // 4. Spaced-out, unmistakably 4-petaled cruciform blossoms around upper stem (t in 0.52..0.90)
+      const nBl = st.blossoms;
+      for (let fi = 0; fi < nBl; fi++) {
+        const ff = fi / Math.max(1, nBl - 1);
+        const ft = lerp(0.54, 0.89, ff) + (rng() - 0.5) * 0.020;
+        const outAz = Math.atan2(st.topZ, st.topX);
+        // Distribute cleanly around stem with slight outward bias so every 4-petal cross reads clearly!
+        const az = (si === 0 ? 0.35 : outAz) + fi * (Math.PI * 2 / nBl) + (rng() - 0.5) * 0.22;
+        const pedicelLen = lerp(0.38, 0.24, ff) * st.scale + (rng() - 0.5) * 0.03;
+
+        // Tilt blossom face gently outward AND slightly upward toward viewer for unmistakable 4-petal face view
+        const pedDirX = Math.cos(az) * 0.92;
+        const pedDirY = lerp(0.14, 0.42, ff);
+        const pedDirZ = Math.sin(az) * 0.92;
+        const tiltUp = lerp(0.18, 0.44, ff) + (rng() - 0.5) * 0.10;
+        const nx0 = Math.cos(az) * Math.cos(tiltUp);
+        const ny0 = Math.sin(tiltUp);
+        const nz0 = Math.sin(az) * Math.cos(tiltUp);
+        const basis = makeBasis(nx0, ny0, nz0);
+
+        const petLen = lerp(0.34, 0.28, ff) * st.scale * (0.94 + rng() * 0.12);
+        const petMaxW = petLen * (0.54 + rng() * 0.06);
+        const rot0 = 0.22 + rng() * 0.35;
+        const hueShift = (rng() - 0.5) * 0.14;
+        const bloomDelay = (1.0 - ff) * 0.16 + si * 0.05 + rng() * 0.05;
+
+        const blIdx = blossomMeta.length;
+        blossomMeta.push({
+          si, t: ft, az, pedicelLen, petLen, petMaxW, rot0, hueShift, bloomDelay,
+          pedX: pedDirX, pedY: pedDirY, pedZ: pedDirZ,
+          nx: basis.nx, ny: basis.ny, nz: basis.nz,
+          tx: basis.tx, ty: basis.ty, tz: basis.tz,
+          bx: basis.bx, by: basis.by, bz: basis.bz
+        });
+
+        const pl = Math.hypot(blossomMeta[blIdx].pedX, blossomMeta[blIdx].pedY, blossomMeta[blIdx].pedZ) || 1;
+        blossomMeta[blIdx].pedX /= pl;
+        blossomMeta[blIdx].pedY /= pl;
+        blossomMeta[blIdx].pedZ /= pl;
+
+        // Short dark-purple pedicel + velvety calyx cup (part 3)
+        const pedSteps = 6;
+        for (let p = 0; p < pedSteps; p++) {
+          const pu = (p + 0.45) / pedSteps;
+          const isCalyx = pu > 0.72;
+          push(3, nextMainChar(), blIdx, 0, pu, isCalyx ? 1 : 0, 0, isCalyx ? 0.032 : 0.014, p * 1.9, 0, 0);
+        }
+
+        // 4 lush obovate cruciform petals (part 4) — dense & crisp for velvety photo-accurate shading!
+        const pRows = stemDensity >= 0.96 ? 7 : 6;
+        for (let pi = 0; pi < 4; pi++) {
+          const pAng = rot0 + pi * (Math.PI * 0.5) + (rng() - 0.5) * 0.10;
+          let pCharCur = (pi * 3) % MAIN_IDS.length;
+          for (let r = 0; r < pRows; r++) {
+            const v = (r + 0.34) / pRows; // starts cleanly past the center throat eye!
+            const widthEnv = safePow(Math.sin(Math.PI * safePow(v, 0.72)), 0.52) * lerp(0.42, 1.15, safePow(v, 0.62));
+            const cols = Math.max(2, Math.round(lerp(2.2, 5.4, widthEnv) * (stemDensity >= 0.95 ? 1.0 : 0.85)));
+            for (let c = 0; c < cols; c++) {
+              const s = cols === 1 ? 0 : (c / (cols - 1)) * 2 - 1;
+              const chId = MAIN_IDS[pCharCur];
+              pCharCur = (pCharCur + 1) % MAIN_IDS.length;
+              push(4, chId, blIdx, 0, v, widthEnv, s, pAng, pi, 0, 0);
+            }
+          }
+        }
+
+        // Crisp vivid yellow-green 4-dot stamen center eye (part 5)
+        for (let k = 0; k < 4; k++) {
+          const sa = rot0 + Math.PI * 0.25 + k * Math.PI * 0.5;
+          push(5, nextMainChar(), blIdx, 0, 0.040, 0, 0, sa, 0, 0, 0);
+        }
+        push(5, nextMainChar(), blIdx, 0, 0.010, 0, 0, 0, 0, 0, 0);
+      }
+    }
+
+    // 5. Crisp bouquet wrap ribbon around the gathered lower stems spelling "SZILÁRDTÓL·"
+    // Two well-separated bands wrapping monotonically from left (-x) to right (+x) across the front!
+    const bands = [
+      { yBase: -1.44, rad: 0.245, repeats: 2, phase: 0.0 },
+      { yBase: -1.69, rad: 0.195, repeats: 2, phase: 0.5 }
+    ];
+    for (let bi = 0; bi < bands.length; bi++) {
+      const band = bands[bi];
+      const totalChars = SIGN_IDS.length * band.repeats;
+      for (let i = 0; i < totalChars; i++) {
+        const frac = i / totalChars;
+        //theta=PI is -x (left), theta=PI/2 is +z (front center), theta=0 is +x (right) -> reads left-to-right!
+        const theta = Math.PI - frac * Math.PI * 2 + band.phase * 0.22;
+        const yOff = band.yBase + Math.sin(frac * Math.PI * 2) * 0.025;
+        const chId = SIGN_IDS[i % SIGN_IDS.length];
+        push(6, chId, bi, 1, frac, 0, 0, band.rad, theta, yOff, 0);
+      }
+    }
+
+    const total = raw.length / 12;
+    gCount = total;
+    gPart = new Uint8Array(total);
+    gChar = new Uint8Array(total);
+    gSub = new Uint16Array(total);
+    gIsSign = new Uint8Array(total);
+    gU = new Float32Array(total);
+    gV = new Float32Array(total);
+    gS = new Float32Array(total);
+    gA = new Float32Array(total);
+    gB = new Float32Array(total);
+    gC = new Float32Array(total);
+    gD = new Float32Array(total);
+    gSeed = new Float32Array(total);
+
+    for (let i = 0; i < total; i++) {
+      const o = i * 12;
+      gPart[i] = raw[o];
+      gChar[i] = raw[o + 1];
+      gSub[i] = raw[o + 2];
+      gIsSign[i] = raw[o + 3];
+      gU[i] = raw[o + 4];
+      gV[i] = raw[o + 5];
+      gS[i] = raw[o + 6];
+      gA[i] = raw[o + 7];
+      gB[i] = raw[o + 8];
+      gC[i] = raw[o + 9];
+      gD[i] = raw[o + 10];
+      gSeed[i] = raw[o + 11];
+    }
+
+    // Floating night-scent particles drifting around blossoms (MAIN_IDS only)
+    pCount = Math.round(135 * stemDensity);
+    pBlossom = new Uint16Array(pCount);
+    pSeed = new Float32Array(pCount);
+    pSpeed = new Float32Array(pCount);
+    pRadius = new Float32Array(pCount);
+    pChar = new Uint8Array(pCount);
+    for (let i = 0; i < pCount; i++) {
+      pBlossom[i] = (rng() * blossomMeta.length) | 0;
+      pSeed[i] = rng();
+      pSpeed[i] = 0.20 + rng() * 0.22;
+      pRadius[i] = 0.08 + rng() * 0.48;
+      pChar[i] = MAIN_IDS[(rng() * MAIN_IDS.length) | 0];
+    }
+
+    const cap = gCount + pCount;
+    bX = new Float32Array(cap);
+    bY = new Float32Array(cap);
+    bZ = new Float32Array(cap);
+    bPal = new Uint8Array(cap);
+    bAlpha = new Float32Array(cap);
+    bSize = new Float32Array(cap);
+    bGlow = new Uint8Array(cap);
+    drawOrder = new Int32Array(cap);
+  }
+
+  let vw = 390;
+  let vh = 844;
+  let dpr = 1;
+  let centerX = 195;
+  let centerY = 390;
+  let smoothCenterY = 390;
+  let fovScale = 112;
+  let baseGlyphPx = 8.4;
+  let builtScale = 0;
+
+  const ZOOM_MIN = 0.55;
+  const ZOOM_MAX = 3.80;
+  let zoom = 1.0;
+  let targetZoom = 1.0;
+  let panX = 0;
+  let panY = 0;
+  let targetPanX = 0;
+  let targetPanY = 0;
+  let lastZoomText = "1.0×";
+
+  let yaw = -0.14;
+  let pitch = 0.22;
+  let velYaw = 0;
+  let velPitch = 0;
+  let isDragging = false;
+  let isPanning = false;
+  const pointers = new Map();
+  let downTime = 0, movedDist = 0, lastX = 0, lastY = 0;
+  let pinchStartDist = 0, pinchStartZoom = 1.0, hadPinch = false;
+  let lastMidX = 0, lastMidY = 0;
+  let lastInteractTime = -10;
+  let autoSpinWeight = 1;
+
+  let cycleTime = 0;
+  let globalTime = 0;
+  let lastNow = performance.now();
+  let lastStageIdx = -1;
+  let lastPctText = "";
+  let lastGlyphText = "";
+  const keysHeld = new Set();
+
+  function clampPan() {
+    const zFactor = Math.max(0, targetZoom - 0.78);
+    const maxPx = vw * 0.44 * zFactor;
+    const maxPy = vh * 0.40 * zFactor;
+    targetPanX = clamp(targetPanX, -maxPx, maxPx);
+    targetPanY = clamp(targetPanY, -maxPy, maxPy);
+  }
+
+  function setTargetZoom(val, resetPanIfDefault = false) {
+    targetZoom = clamp(val, ZOOM_MIN, ZOOM_MAX);
+    if (resetPanIfDefault || targetZoom <= 1.02) {
+      targetPanX = 0;
+      targetPanY = 0;
+    } else {
+      clampPan();
+    }
+    const zTxt = `${targetZoom.toFixed(1)}×`;
+    if (zTxt !== lastZoomText) {
+      lastZoomText = zTxt;
+      zoomResetBtn.textContent = zTxt;
+    }
+  }
+
+  function resize() {
+    vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 390);
+    vh = Math.max(460, window.innerHeight || document.documentElement.clientHeight || 844);
+    dpr = Math.min(2.0, window.devicePixelRatio || 1);
+
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const gScale = vw < 520 ? 0.50 : 0.42;
+    glowCanvas.width = Math.max(120, Math.round(vw * gScale));
+    glowCanvas.height = Math.max(160, Math.round(vh * gScale));
+
+    const topH = hudTop.getBoundingClientRect().height || 80;
+    const botH = codePanel.getBoundingClientRect().height || 168;
+    const availH = Math.max(220, vh - topH - botH - 22);
+    const availW = vw - 24;
+    centerX = vw * 0.5;
+    centerY = topH + 10 + availH * 0.50;
+    if (Math.abs(smoothCenterY - centerY) > 180) smoothCenterY = centerY;
+
+    // Flared 6-stem bouquet spans roughly width ~3.35 world units, height ~3.95 world units
+    const scaleByH = availH / 4.25;
+    const scaleByW = availW / 3.55;
+    fovScale = Math.min(scaleByH, scaleByW);
+    baseGlyphPx = clamp(fovScale * 0.068, 5.4, 9.6);
+
+    const desiredDensity = vw >= 860 ? 1.12 : vw >= 520 ? 0.98 : 0.88;
+    if (Math.abs(desiredDensity - builtScale) > 0.08 || gCount === 0) {
+      builtScale = desiredDensity;
+      buildBouquet(desiredDensity);
+    }
+    clampPan();
+  }
+
+  function updateCenterY() {
+    const topH = hudTop.getBoundingClientRect().height || 80;
+    const botH = codePanel.getBoundingClientRect().height || 66;
+    const availH = Math.max(220, vh - topH - botH - 22);
+    const availW = vw - 24;
+    centerY = topH + 10 + availH * 0.50;
+    const scaleByH = availH / 4.25;
+    const scaleByW = availW / 3.55;
+    fovScale = Math.min(scaleByH, scaleByW);
+    baseGlyphPx = clamp(fovScale * 0.068, 5.4, 9.6);
+  }
+
+  function replayBloom() {
+    cycleTime = 0;
+    lastStageIdx = -1;
+  }
+
+  // Pointer & touch handling (1-finger rotate, 2-finger pinch zoom + midpoint pan, Shift/right-drag pan)
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    lastInteractTime = globalTime;
+    autoSpinWeight = 0;
+
+    if (pointers.size === 1) {
+      isDragging = true;
+      isPanning = e.button === 2 || e.shiftKey;
+      hadPinch = false;
+      downTime = performance.now();
+      movedDist = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velYaw = 0;
+      velPitch = 0;
+      canvas.classList.toggle("panning", isPanning);
+      canvas.classList.toggle("dragging", !isPanning);
+    } else if (pointers.size === 2) {
+      isDragging = false;
+      isPanning = false;
+      hadPinch = true;
+      canvas.classList.remove("dragging", "panning");
+      const pts = Array.from(pointers.values());
+      pinchStartDist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      pinchStartZoom = targetZoom;
+      lastMidX = (pts[0].x + pts[1].x) * 0.5;
+      lastMidY = (pts[0].y + pts[1].y) * 0.5;
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    lastInteractTime = globalTime;
+
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const midX = (pts[0].x + pts[1].x) * 0.5;
+      const midY = (pts[0].y + pts[1].y) * 0.5;
+      setTargetZoom(pinchStartZoom * (dist / pinchStartDist));
+      targetPanX += midX - lastMidX;
+      targetPanY += midY - lastMidY;
+      clampPan();
+      lastMidX = midX;
+      lastMidY = midY;
+      return;
+    }
+
+    if (pointers.size === 1 && isDragging) {
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      movedDist += Math.hypot(dx, dy);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (isPanning) {
+        targetPanX += dx;
+        targetPanY += dy;
+        clampPan();
+      } else {
+        yaw += dx * 0.0078;
+        pitch = clamp(pitch + dy * 0.0064, PITCH_MIN, PITCH_MAX);
+        velYaw = dx * 0.14;
+        velPitch = dy * 0.11;
+      }
+    }
+  });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1) {
+      const remaining = Array.from(pointers.values())[0];
+      lastX = remaining.x;
+      lastY = remaining.y;
+      isDragging = false;
+      isPanning = false;
+    }
+    if (pointers.size === 0) {
+      canvas.classList.remove("dragging", "panning");
+      if (!hadPinch && !isPanning && movedDist < 10 && performance.now() - downTime < 260) {
+        replayBloom();
+      }
+      isDragging = false;
+      isPanning = false;
+      hadPinch = false;
+    }
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+
+  // Prevent native iOS Safari pinch-to-zoom on page
+  for (const ev of ["gesturestart", "gesturechange", "gestureend"]) {
+    document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  }
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    setTargetZoom(targetZoom * factor);
+    lastInteractTime = globalTime;
+  }, { passive: false });
+
+  zoomOutBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setTargetZoom(targetZoom / 1.24);
+    lastInteractTime = globalTime;
+  });
+  zoomInBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setTargetZoom(targetZoom * 1.24);
+    lastInteractTime = globalTime;
+  });
+  zoomResetBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setTargetZoom(1.0, true);
+    yaw = -0.14;
+    pitch = 0.22;
+    velYaw = 0;
+    velPitch = 0;
+    lastInteractTime = globalTime;
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+      keysHeld.add(e.key);
+    } else if (e.key === "+" || e.key === "=") {
+      setTargetZoom(targetZoom * 1.22);
+      lastInteractTime = globalTime;
+    } else if (e.key === "-" || e.key === "_") {
+      setTargetZoom(targetZoom / 1.22);
+      lastInteractTime = globalTime;
+    } else if (e.key === "0") {
+      setTargetZoom(1.0, true);
+      lastInteractTime = globalTime;
+    } else if (e.key === "r" || e.key === "R") {
+      replayBloom();
+    }
+  });
+  window.addEventListener("keyup", (e) => keysHeld.delete(e.key));
+  window.addEventListener("resize", resize);
+
+  function updatePanelUI(p, count) {
+    const pctText = `${Math.min(100, Math.round(p * 100))}%`;
+    if (pctText !== lastPctText) {
+      lastPctText = pctText;
+      frameReadout.textContent = pctText;
+    }
+    progressFill.style.width = `${(p * 100).toFixed(1)}%`;
+    const gTxt = `${count.toLocaleString("hu-HU")} betű`;
+    if (gTxt !== lastGlyphText) {
+      lastGlyphText = gTxt;
+      glyphReadout.textContent = gTxt;
+    }
+
+    let stIdx = STAGES.length - 1;
+    for (let i = 0; i < STAGES.length; i++) {
+      if (p <= STAGES[i].end) {
+        stIdx = i;
+        break;
+      }
+    }
+    if (stIdx !== lastStageIdx) {
+      lastStageIdx = stIdx;
+      const st = STAGES[stIdx];
+      fnLabel.textContent = st.fn;
+      fnLabel.className = st.green ? "fn-name green" : "fn-name";
+      statusDot.className = st.green ? "status-dot green" : "status-dot";
+      stageLabel.textContent = st.label;
+      for (let i = 0; i < codeLineEls.length; i++) {
+        codeLineEls[i].className = i === st.id
+          ? (st.green ? "code-line active green" : "code-line active")
+          : "code-line";
+      }
+    }
+  }
+
+  function renderFrame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
+    lastNow = now;
+    globalTime += dt;
+    cycleTime = Math.min(CYCLE_SECONDS + 9999, cycleTime + dt);
+
+    // Smoothly track panel expand/collapse layout changes
+    updateCenterY();
+    smoothCenterY += (centerY - smoothCenterY) * Math.min(1, dt * 12);
+
+    // Smooth zoom & pan
+    zoom += (targetZoom - zoom) * Math.min(1, dt * 13);
+    panX += (targetPanX - panX) * Math.min(1, dt * 13);
+    panY += (targetPanY - panY) * Math.min(1, dt * 13);
+
+    const effScale = fovScale * zoom;
+    const effGlyphPx = baseGlyphPx * Math.pow(zoom, 0.88);
+    const ox = centerX + panX;
+    const oy = smoothCenterY + panY;
+
+    const keySpeed = 1.65;
+    if (keysHeld.size > 0) {
+      if (keysHeld.has("ArrowLeft"))  yaw -= keySpeed * dt;
+      if (keysHeld.has("ArrowRight")) yaw += keySpeed * dt;
+      if (keysHeld.has("ArrowUp"))    pitch = clamp(pitch - keySpeed * 0.85 * dt, PITCH_MIN, PITCH_MAX);
+      if (keysHeld.has("ArrowDown"))  pitch = clamp(pitch + keySpeed * 0.85 * dt, PITCH_MIN, PITCH_MAX);
+      lastInteractTime = globalTime;
+    }
+
+    if (!isDragging && pointers.size === 0 && keysHeld.size === 0) {
+      yaw += velYaw * dt;
+      pitch = clamp(pitch + velPitch * dt, PITCH_MIN, PITCH_MAX);
+      const decay = Math.pow(0.055, dt);
+      velYaw *= decay;
+      velPitch *= decay;
+      if (Math.abs(velYaw) < 0.001) velYaw = 0;
+      if (Math.abs(velPitch) < 0.001) velPitch = 0;
+
+      if (globalTime - lastInteractTime > AUTO_ROTATE_DELAY) {
+        autoSpinWeight = Math.min(1, autoSpinWeight + dt * 0.8);
+        yaw += AUTO_ROTATE_SPEED * autoSpinWeight * dt;
+      }
+    }
+
+    const p = clamp(cycleTime / CYCLE_SECONDS, 0, 1);
+    const stemProg = smooth(0.0, 0.22, p);
+    const leafProg = smooth(0.16, 0.38, p);
+    const budProg = smooth(0.30, 0.54, p);
+    const bloomGlobal = smooth(0.46, 0.84, p);
+    const particleActive = smooth(0.72, 0.94, p);
+    const glowStrength = smooth(0.24, 0.92, p);
+    const wrapReveal = smooth(0.18, 0.44, p);
+
+    const sway = 0.032 * Math.sin(0.68 * globalTime) * smooth(0.2, 0.9, p);
+    const breath = 0.025 * Math.sin(1.18 * globalTime) * bloomGlobal;
+    const targetY = lerp(-0.34, -0.02, smooth(0.15, 1.15, pitch));
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+    bucketCounts.fill(0);
+    let activeCount = 0;
+
+    // Project and enqueue helper
+    const emit = (wx, wy, wz, palIdx, alpha, sizePx, charId, isGlow) => {
+      const hy = wy - targetY;
+      const rx = wx * cosY + wz * sinY;
+      const rz = -wx * sinY + wz * cosY;
+      const ry = hy * cosP - rz * sinP;
+      const zCam = hy * sinP + rz * cosP;
+      if (zCam >= CAM_DIST - 0.65) return;
+      const persp = CAM_DIST / (CAM_DIST - zCam);
+      const sx = ox + rx * effScale * persp;
+      const sy = oy - ry * effScale * persp;
+      if (sx < -60 || sx > vw + 60 || sy < -60 || sy > vh + 60) return;
+
+      const idx = activeCount++;
+      bX[idx] = sx;
+      bY[idx] = sy;
+      bZ[idx] = zCam;
+      bPal[idx] = palIdx;
+      bAlpha[idx] = alpha;
+      bSize[idx] = sizePx * persp;
+      bGlow[idx] = (isGlow ? 0x80 : 0) | charId;
+      const bucket = clamp(((zCam - Z_MIN) * INV_Z_SPAN) | 0, 0, BUCKETS - 1);
+      bucketCounts[bucket]++;
+    };
+
+    for (let i = 0; i < gCount; i++) {
+      const part = gPart[i];
+
+      if (part === 0) {
+        // Stem
+        const st = STEMS[gSub[i]];
+        const lp = clamp((stemProg - st.delay * 0.55) / 0.88, 0, 1);
+        const t = gU[i];
+        if (t > lp) continue;
+        evalStem(st, t, sway, tmpStem);
+        const rad = gA[i];
+        const th = gB[i];
+        const ct = Math.cos(th), snt = Math.sin(th);
+        const nx = tmpStem.n1x * ct + tmpStem.n2x * snt;
+        const ny = tmpStem.n1y * ct + tmpStem.n2y * snt;
+        const nz = tmpStem.n1z * ct + tmpStem.n2z * snt;
+        const wx = tmpStem.x + nx * rad;
+        const wy = tmpStem.y + ny * rad;
+        const wz = tmpStem.z + nz * rad;
+        const frontFade = smooth(lp, lp - 0.14, t);
+        const d1 = nx * L1x + ny * L1y + nz * L1z;
+        const d2 = nx * L2x + ny * L2y + nz * L2z;
+        const shade = clamp(0.24 + 0.56 * Math.max(0, d1) + 0.24 * Math.max(0, d2), 0, 1);
+        const isTip = t > lp - 0.06 && lp < 0.99;
+        const behindBand = gIsSign[i] === 1;
+        const alpha = frontFade * (behindBand ? 0.36 : 0.94);
+        const palIdx = GREEN_BASE + clamp((Math.min(1, shade + (isTip ? 0.30 : 0) - (behindBand ? 0.25 : 0)) * (GREEN_COUNT - 1)) | 0, 0, GREEN_COUNT - 1);
+        emit(wx, wy, wz, palIdx, alpha, effGlyphPx * 0.90, gChar[i], isTip);
+      } else if (part === 1) {
+        // Serrated lance-shaped leaf
+        const lf = leafMeta[gSub[i]];
+        const lp = clamp((leafProg - lf.delay) / 0.58, 0, 1);
+        if (lp <= 0.02) continue;
+        const u = gU[i];
+        if (u > lp + 0.06) continue;
+        evalStem(STEMS[lf.si], lf.t, sway, tmpStem);
+        const dx = Math.cos(lf.az), dz = Math.sin(lf.az);
+        const sx = -dz, sz = dx;
+        const pitchNow = lerp(0.88, lf.pitch, lp);
+        const along = u * lf.len * lerp(0.35, 1.0, lp);
+        const archY = Math.sin(pitchNow) * along - lf.droop * u * u * lf.len;
+        const reach = Math.cos(pitchNow) * along;
+        const s = gS[i];
+        const halfW = gA[i] * lerp(0.35, 1.0, lp);
+        const fold = 0.022 * Math.abs(s) * Math.sin(Math.PI * u);
+        const wx = tmpStem.x + dx * reach + sx * s * halfW;
+        const wy = tmpStem.y + archY + fold;
+        const wz = tmpStem.z + dz * reach + sz * s * halfW;
+        let nx = sx * s * 0.32 + dx * 0.25 * u;
+        let ny = 0.90;
+        let nz = sz * s * 0.32 + dz * 0.25 * u;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        const d1 = nx * L1x + ny * L1y + nz * L1z;
+        const d2 = nx * L2x + ny * L2y + nz * L2z;
+        const midrib = 1.0 - 0.16 * (1.0 - Math.abs(s));
+        const edgeRim = 0.14 * smooth(0.62, 1.0, Math.abs(s)) * gV[i];
+        const shade = clamp((0.20 + 0.56 * Math.max(0, d1) + 0.24 * Math.max(0, d2)) * midrib + edgeRim + 0.08 * u, 0, 1);
+        const palIdx = GREEN_BASE + clamp((shade * (GREEN_COUNT - 1)) | 0, 0, GREEN_COUNT - 1);
+        const alpha = smooth(lp + 0.06, lp - 0.12, u) * 0.94;
+        emit(wx, wy, wz, palIdx, alpha, effGlyphPx * lerp(0.92, 0.80, u * 0.4), gChar[i], u > 0.88 && shade > 0.7);
+      } else if (part === 2) {
+        // Plump dark-purple apical bud
+        const bd = budMeta[gSub[i]];
+        const lp = clamp((budProg - bd.bloomDelay) / 0.58, 0, 1);
+        if (lp <= 0.02) continue;
+        evalStem(STEMS[bd.si], bd.t, sway, tmpStem);
+        const u = gU[i];
+        const ringR = gA[i] * lerp(0.45, 1.0, lp);
+        const ang = gB[i];
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const outX = bd.tx * ca + bd.bx * sa;
+        const outY = bd.ty * ca + bd.by * sa;
+        const outZ = bd.tz * ca + bd.bz * sa;
+        const along = u * bd.len * lerp(0.40, 1.0, lp);
+        const wx = tmpStem.x + bd.nx * along + outX * ringR;
+        const wy = tmpStem.y + bd.ny * along + outY * ringR;
+        const wz = tmpStem.z + bd.nz * along + outZ * ringR;
+        const d1 = outX * L1x + outY * L1y + outZ * L1z;
+        const shade = clamp(0.18 + 0.46 * Math.max(0, d1) + 0.36 * u, 0, 1);
+        const palIdx = BUD_BASE + clamp((shade * (BUD_COUNT - 1)) | 0, 0, BUD_COUNT - 1);
+        emit(wx, wy, wz, palIdx, lp * 0.96, effGlyphPx * lerp(0.86, 0.76, u * 0.5), gChar[i], u > 0.72);
+      } else if (part === 3) {
+        // Dark-purple pedicel / calyx
+        const bl = blossomMeta[gSub[i]];
+        const lp = clamp((budProg - bl.bloomDelay * 0.8) / 0.60, 0, 1);
+        if (lp <= 0.02) continue;
+        evalStem(STEMS[bl.si], bl.t, sway, tmpStem);
+        const dist = gU[i] * bl.pedicelLen * lerp(0.40, 1.0, lp);
+        const isCalyx = gV[i] > 0.5;
+        const wx = tmpStem.x + bl.pedX * dist;
+        const wy = tmpStem.y + bl.pedY * dist;
+        const wz = tmpStem.z + bl.pedZ * dist;
+        const shade = isCalyx ? 0.38 : 0.22;
+        const palIdx = BUD_BASE + clamp((shade * (BUD_COUNT - 1)) | 0, 0, BUD_COUNT - 1);
+        emit(wx, wy, wz, palIdx, lp * 0.92, effGlyphPx * (isCalyx ? 0.84 : 0.74), gChar[i], false);
+      } else if (part === 4) {
+        // 4-petaled cruciform Hesperis matronalis petal
+        const bl = blossomMeta[gSub[i]];
+        const localOpen = smooth(0.0, 0.68, bloomGlobal - bl.bloomDelay * 0.55);
+        if (localOpen <= 0.02) continue;
+        evalStem(STEMS[bl.si], bl.t, sway, tmpStem);
+        const cx = tmpStem.x + bl.pedX * bl.pedicelLen;
+        const cy = tmpStem.y + bl.pedY * bl.pedicelLen;
+        const cz = tmpStem.z + bl.pedZ * bl.pedicelLen;
+
+        const v = gU[i];
+        const env = gV[i];
+        const s = gS[i];
+        const pAng = gA[i];
+        const ca = Math.cos(pAng), sa = Math.sin(pAng);
+        const prx = bl.tx * ca + bl.bx * sa;
+        const pry = bl.ty * ca + bl.by * sa;
+        const prz = bl.tz * ca + bl.bz * sa;
+        const psx = -bl.tx * sa + bl.bx * ca;
+        const psy = -bl.ty * sa + bl.by * ca;
+        const psz = -bl.tz * sa + bl.bz * ca;
+
+        // Open smoothly from tight upright cup to lush cruciform spread
+        const spreadFactor = lerp(0.32, 1.0, localOpen) + breath * 0.8;
+        const rad = (0.030 + v * bl.petLen) * spreadFactor;
+        const halfW = bl.petMaxW * 0.50 * env * lerp(0.45, 1.0, localOpen);
+        const cupAngle = lerp(1.05, 0.10, localOpen);
+        const cupZ = rad * Math.sin(cupAngle) + 0.022 * (1 - v) * v * 4 - 0.028 * safePow(v, 2.2) * localOpen + 0.014 * s * s * env;
+
+        const wx = cx + prx * rad * Math.cos(cupAngle * 0.50) + psx * (s * halfW) + bl.nx * cupZ;
+        const wy = cy + pry * rad * Math.cos(cupAngle * 0.50) + psy * (s * halfW) + bl.ny * cupZ;
+        const wz = cz + prz * rad * Math.cos(cupAngle * 0.50) + psz * (s * halfW) + bl.nz * cupZ;
+
+        // Soft shaded petal normal with radial vein & luminous lavender rim
+        let nx = bl.nx + prx * (0.28 * (v - 0.45)) + psx * (s * 0.24);
+        let ny = bl.ny + pry * (0.28 * (v - 0.45)) + psy * (s * 0.24);
+        let nz = bl.nz + prz * (0.28 * (v - 0.45)) + psz * (s * 0.24);
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+
+        const d1 = nx * L1x + ny * L1y + nz * L1z;
+        const d2 = nx * L2x + ny * L2y + nz * L2z;
+        const rim = 0.24 * smooth(0.56, 1.0, Math.abs(s)) + 0.18 * smooth(0.62, 1.0, v);
+        const throatDark = lerp(0.42, 1.0, smooth(0.08, 0.34, v));
+        const shade = clamp((0.30 + 0.50 * Math.max(0, d1) + 0.22 * Math.max(0, d2) + rim) * throatDark + bl.hueShift, 0.05, 1.0);
+        const palIdx = PETAL_BASE + clamp((shade * (PETAL_COUNT - 1)) | 0, 0, PETAL_COUNT - 1);
+        const alpha = smooth(0.02, 0.26, localOpen) * lerp(0.84, 0.98, v);
+        const isGlow = v > 0.58 || shade > 0.68;
+        emit(wx, wy, wz, palIdx, alpha, effGlyphPx * lerp(0.86, 1.02, v), gChar[i], isGlow);
+      } else if (part === 5) {
+        // Vivid yellow-green 4-dot stamen eye slightly proud of petal plane
+        const bl = blossomMeta[gSub[i]];
+        const localOpen = smooth(0.16, 0.70, bloomGlobal - bl.bloomDelay * 0.55);
+        if (localOpen <= 0.05) continue;
+        evalStem(STEMS[bl.si], bl.t, sway, tmpStem);
+        const cx = tmpStem.x + bl.pedX * bl.pedicelLen + bl.nx * 0.044;
+        const cy = tmpStem.y + bl.pedY * bl.pedicelLen + bl.ny * 0.044;
+        const cz = tmpStem.z + bl.pedZ * bl.pedicelLen + bl.nz * 0.044;
+        const rr = gU[i];
+        const ang = gA[i];
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const wx = cx + (bl.tx * ca + bl.bx * sa) * rr;
+        const wy = cy + (bl.ty * ca + bl.by * sa) * rr;
+        const wz = cz + (bl.tz * ca + bl.bz * sa) * rr;
+        const palIdx = CENTER_BASE + (rr < 0.015 ? CENTER_COUNT - 1 : CENTER_COUNT - 2);
+        emit(wx, wy, wz, palIdx, localOpen * 1.0, effGlyphPx * (rr < 0.015 ? 1.06 : 1.02), gChar[i], true);
+      } else if (part === 6) {
+        // Crisp bouquet wrap ribbon around the gathered lower stems spelling "SZILÁRDTÓL·"
+        if (wrapReveal <= 0.02) continue;
+        const r = gA[i];
+        const th = gB[i];
+        const wy = gC[i];
+        const wx = Math.cos(th) * r + sway * 0.08;
+        const wz = Math.sin(th) * r;
+        const nx = Math.cos(th), nz = Math.sin(th);
+        // Cleanly hide rear-facing letters so front word "SZILÁRDTÓL·" reads left-to-right with zero bleed-through!
+        const viewDot = (-Math.sin(yaw)) * nx + Math.cos(yaw) * nz;
+        const frontVis = smooth(0.06, 0.58, viewDot);
+        if (frontVis <= 0.02) continue;
+        const d1 = nx * L1x + nz * L1z;
+        const shade = clamp(0.42 + 0.42 * frontVis + 0.16 * Math.max(0, d1), 0, 1);
+        const palIdx = SIGN_BASE + clamp((shade * (SIGN_COUNT - 1)) | 0, 0, SIGN_COUNT - 1);
+        // Subtle elegance at 1.0×, super crisp and luminous when zoomed in!
+        const zoomReveal = smooth(1.0, 2.0, zoom);
+        const alpha = wrapReveal * frontVis * lerp(0.76, 1.0, zoomReveal);
+        const sizePx = effGlyphPx * lerp(1.18, 1.32, zoomReveal);
+        emit(wx, wy, wz, palIdx, alpha, sizePx, gChar[i], zoomReveal > 0.25 && frontVis > 0.55);
+      }
+    }
+
+    // Soft floating night-scent particles drifting upward around blossoms
+    if (particleActive > 0.01) {
+      for (let i = 0; i < pCount; i++) {
+        const bl = blossomMeta[pBlossom[i]];
+        const phase = (globalTime * pSpeed[i] + pSeed[i]) % 1.0;
+        const fade = smooth(0.0, 0.16, phase) * smooth(1.0, 0.58, phase) * particleActive;
+        if (fade <= 0.02) continue;
+        evalStem(STEMS[bl.si], bl.t, sway, tmpStem);
+        const ang = pSeed[i] * Math.PI * 2 + globalTime * 0.55 + phase * 1.9;
+        const rad = pRadius[i] * (0.55 + 0.95 * phase);
+        const wx = tmpStem.x + bl.pedX * bl.pedicelLen + Math.cos(ang) * rad;
+        const wy = tmpStem.y + bl.pedY * bl.pedicelLen + phase * 1.15 - 0.12;
+        const wz = tmpStem.z + bl.pedZ * bl.pedicelLen + Math.sin(ang) * rad;
+        const shade = clamp(0.62 + 0.32 * (1 - phase), 0, 0.96);
+        const palIdx = PETAL_BASE + clamp((shade * (PETAL_COUNT - 1)) | 0, 0, PETAL_COUNT - 1);
+        emit(wx, wy, wz, palIdx, fade * 0.80, effGlyphPx * (0.72 + 0.24 * (1 - phase)), pChar[i], true);
+      }
+    }
+
+    // Bucket depth sort (back-to-front)
+    let sum = 0;
+    for (let b = 0; b < BUCKETS; b++) {
+      bucketOffsets[b] = sum;
+      bucketCursor[b] = sum;
+      sum += bucketCounts[b];
+    }
+    for (let i = 0; i < activeCount; i++) {
+      const bucket = clamp(((bZ[i] - Z_MIN) * INV_Z_SPAN) | 0, 0, BUCKETS - 1);
+      drawOrder[bucketCursor[bucket]++] = i;
+    }
+
+    // Deep night background with very gentle atmospheric violet aura
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, vw, vh);
+
+    if (glowStrength > 0.01) {
+      const bgGrad = ctx.createRadialGradient(ox, oy - fovScale * 0.35, fovScale * 0.1, ox, oy - fovScale * 0.2, Math.max(vw, vh) * 0.62);
+      bgGrad.addColorStop(0.0, `rgba(92, 34, 152, ${(0.14 * glowStrength).toFixed(3)})`);
+      bgGrad.addColorStop(0.45, `rgba(38, 12, 68, ${(0.07 * glowStrength).toFixed(3)})`);
+      bgGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, vw, vh);
+
+      for (let si = 0; si < STEMS.length; si++) {
+        const st = STEMS[si];
+        evalStem(st, 0.78, sway, tmpStem);
+        const hy = tmpStem.y - targetY;
+        const rx = tmpStem.x * cosY + tmpStem.z * sinY;
+        const rz = -tmpStem.x * sinY + tmpStem.z * cosY;
+        const ry = hy * cosP - rz * sinP;
+        const zCam = hy * sinP + rz * cosP;
+        if (zCam >= CAM_DIST - 0.8) continue;
+        const persp = CAM_DIST / (CAM_DIST - zCam);
+        const gx = ox + rx * effScale * persp;
+        const gy = oy - ry * effScale * persp;
+        const gr = effScale * persp * 0.92 * lerp(0.8, 1.3, bloomGlobal);
+        const aura = ctx.createRadialGradient(gx, gy, gr * 0.05, gx, gy, gr);
+        aura.addColorStop(0.0, `rgba(174, 92, 244, ${(0.085 * glowStrength).toFixed(3)})`);
+        aura.addColorStop(0.50, `rgba(98, 38, 164, ${(0.036 * glowStrength).toFixed(3)})`);
+        aura.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, vw, vh);
+      }
+    }
+
+    // Draw crisp atlas glyphs + half-res glow pass
+    const gw = glowCanvas.width;
+    const gh = glowCanvas.height;
+    const gsx = gw / vw;
+    const gsy = gh / vh;
+    glowCtx.clearRect(0, 0, gw, gh);
+    ctx.imageSmoothingEnabled = true;
+    glowCtx.imageSmoothingEnabled = true;
+    const cellAspect = CELL_W / CELL_H;
+    let lastAlphaQ = -1;
+
+    for (let oi = 0; oi < activeCount; oi++) {
+      const idx = drawOrder[oi];
+      const a = bAlpha[idx];
+      if (a < 0.025) continue;
+      const aq = (a * 20) | 0;
+      if (aq !== lastAlphaQ) {
+        lastAlphaQ = aq;
+        ctx.globalAlpha = aq * 0.05;
+      }
+      const packed = bGlow[idx];
+      const charId = packed & 0x7F;
+      const palRow = bPal[idx];
+      const isCol1 = palRow >= ATLAS_COL_ROWS;
+      const h = bSize[idx];
+      const w = h * cellAspect;
+      const dx = bX[idx] - w * 0.5;
+      const dy = bY[idx] - h * 0.5;
+      const sx = (charId + (isCol1 ? UNIQUE_CHARS.length : 0)) * CELL_W;
+      const sy = (isCol1 ? palRow - ATLAS_COL_ROWS : palRow) * CELL_H;
+      ctx.drawImage(atlas, sx, sy, CELL_W, CELL_H, dx, dy, w, h);
+      if ((packed & 0x80) !== 0 && glowStrength > 0.05) {
+        glowCtx.globalAlpha = a * 0.34;
+        glowCtx.drawImage(atlas, sx, sy, CELL_W, CELL_H, dx * gsx, dy * gsy, w * gsx * 1.38, h * gsy * 1.38);
+      }
+    }
+
+    if (glowStrength > 0.05) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.14 * glowStrength;
+      ctx.drawImage(glowCanvas, 0, 0, gw, gh, -2, -2, vw + 4, vh + 4);
+      ctx.globalAlpha = 0.08 * glowStrength;
+      ctx.drawImage(glowCanvas, 0, 0, gw, gh, -4, -4, vw + 8, vh + 8);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    updatePanelUI(p, activeCount);
+    requestAnimationFrame(renderFrame);
+  }
+
+  resize();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
