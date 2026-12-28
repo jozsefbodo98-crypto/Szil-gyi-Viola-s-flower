@@ -1,9 +1,9 @@
 # Handoff
 
 ## 1. Aktív ág, merge és CI állapot
-- **Aktív ág:** `main` (GitHub Pages publikus repó)
-- **GitHub Pages forrás:** `main` ág, `/` gyökérkönyvtár (`.nojekyll`-lel)
-- **Élő link:** `https://jozsefbodo98-crypto.github.io/Szil-gyi-Viola-s-flower/`
+- **Aktív ág:** `main` (GitHub Pages publikus repó, alap commit: `5073413`)
+- **GitHub Pages forrás:** `main` ág, `/` gyökérkönyvtár (`.nojekyll`-lel, `status: built`, `https_enforced: true`)
+- **Élő link:** `https://jozsefbodo98-crypto.github.io/Szil-gyi-Viola-s-flower/` (`HTTP/2 200`)
 - **CI:** nincs külön build/CI workflow (tisztán statikus, függőség nélküli HTML/CSS/JS).
 
 ## 2. Utolsó munkamenet változásai
@@ -23,10 +23,12 @@
   - `#panelToggle` összecsukás/kinyitás, `#zoomInBtn` (`2.9×`), `Shift+drag` eltolás és `#zoomResetBtn` (`1.0×`) ellenőrizve.
   - A `SZILÁRDTÓL·` elülső szalag ráközelítve tisztán olvasható hátulsó átlátszás nélkül; a külső/felső 4-szirmú virágok és sárgászöld középpontok karakteresen különválnak.
 - [`og-preview.png`](og-preview.png) ellenőrizve: `1200×630`, `INFO_KEYS []` (EXIF/metadata nélkül).
+- Élő GitHub Pages ellenőrzés: `status: built`, `https_enforced: true`, `HTTP/2 200` mind a főoldalra (`/`), mind az előnézeti képre (`/og-preview.png`).
+- Titok- és elérésiút-audit (`rg` a követett fájlokon): `NO_LEAKS_FOUND`.
 
 ## 4. Üzemeltetési / tesztelési megjegyzések
 - Nincs külső CDN, build lépés, `.env` változó vagy titkos kulcs.
-- Lokális Git identitás: `jozsefbodo98-crypto` + GitHub noreply email cím; aktív pre-commit hook: `.githooks/pre-commit`.
+- Lokális Git identitás: `jozsefbodo98-crypto` + GitHub noreply email cím; aktív pre-commit hook: `core.hooksPath = .githooks` ([`.githooks/pre-commit`](.githooks/pre-commit)).
 - A repóban `noindex, nofollow` meta címke van, hogy keresőmotorok ne indexeljék.
 - Publikus eléréshez a `jozsefbodo98-crypto/Szil-gyi-Viola-s-flower` repó láthatósága `public`, GitHub Pages pedig `main` `/` ágról szolgál ki.
 
